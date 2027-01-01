@@ -91,7 +91,9 @@ class CfgmgrClient:
                     return await resp.json()
                 return await resp.text()
         except aiohttp.ClientError as e:
-            raise ElkronConnectionError(f"cfgmgr request failed: {e}") from e
+            raise ElkronConnectionError(
+                f"cfgmgr request failed: {type(e).__name__} on {endpoint}"
+            ) from None
 
     @property
     def is_authenticated(self) -> bool:

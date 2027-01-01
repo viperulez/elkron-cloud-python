@@ -326,7 +326,7 @@ class Device:
     name: str = ""
     type: str = ""
     owner: str = ""
-    password: str = ""
+    password: str = field(default="", repr=False)
     controls: list[Control] = field(default_factory=list)
     attributes: dict[str, Any] = field(default_factory=dict)
     raw: dict[str, Any] = field(default_factory=dict, repr=False)

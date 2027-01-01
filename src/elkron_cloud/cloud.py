@@ -6,11 +6,14 @@ and other Elkron apps. All operations are async.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import aiohttp
 
 from .auth import BaseAuth
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 from .const import (
     CLOUD_BASE_URL,
     DEFAULT_TIMEOUT,
@@ -75,6 +78,13 @@ class ElkronCloudClient:
     def _url(self, path: str) -> str:
         return self._base_url + path.lstrip("/")
 
+    @staticmethod
+    def _safe_id(value: Any) -> str:
+        s = str(value)
+        if not _SAFE_ID.match(s):
+            raise ValueError(f"invalid identifier: {s!r}")
+        return s
+
     async def _request(
         self,
         method: str,
@@ -118,7 +128,9 @@ class ElkronCloudClient:
                         return await self._handle_response(retry_resp)
                 return await self._handle_response(resp)
         except aiohttp.ClientError as e:
-            raise ElkronConnectionError(f"Request failed: {e}") from e
+            raise ElkronConnectionError(
+                f"Request failed: {type(e).__name__}"
+            ) from None
 
     async def _handle_response(self, resp: aiohttp.ClientResponse) -> Any:
         if resp.status == 401:
@@ -297,7 +309,7 @@ class ElkronCloudClient:
 
     async def get_device_events(self, device_id: str) -> list[Event]:
         data = await self._request(
-            "GET", MULTIAPI_PRIVATE + f"events/device/{device_id}"
+            "GET", MULTIAPI_PRIVATE + f"events/device/{self._safe_id(device_id)}"
         )
         if isinstance(data, list):
             return [Event.from_dict(e) for e in data]
@@ -313,7 +325,7 @@ class ElkronCloudClient:
 
     async def get_event(self, event_id: str) -> Event:
         data = await self._request(
-            "GET", MULTIAPI_PRIVATE + f"event/{event_id}"
+            "GET", MULTIAPI_PRIVATE + f"event/{self._safe_id(event_id)}"
         )
         return Event.from_dict(data if isinstance(data, dict) else {})
 
@@ -328,13 +340,13 @@ class ElkronCloudClient:
     async def share_device(self, share_id: str, **kwargs: Any) -> Any:
         return await self._request(
             "POST",
-            MULTIAPI_PRIVATE + f"share/{share_id}",
+            MULTIAPI_PRIVATE + f"share/{self._safe_id(share_id)}",
             json=kwargs,
         )
 
     async def delete_share(self, share_id: str) -> Any:
         return await self._request(
-            "DELETE", MULTIAPI_PRIVATE + f"share/{share_id}"
+            "DELETE", MULTIAPI_PRIVATE + f"share/{self._safe_id(share_id)}"
         )
 
     # --- Installer lookup ---
@@ -405,13 +417,13 @@ class ElkronCloudClient:
 
     async def get_device_acl(self, device_id: str) -> Any:
         return await self._request(
-            "GET", WEBAPI_PRIVATE + f"get_dev_acl/{device_id}"
+            "GET", WEBAPI_PRIVATE + f"get_dev_acl/{self._safe_id(device_id)}"
         )
 
     async def update_device_acl(self, device_id: str, **kwargs: Any) -> Any:
         return await self._request(
             "POST",
-            WEBAPI_PRIVATE + f"update_dev_acl/{device_id}",
+            WEBAPI_PRIVATE + f"update_dev_acl/{self._safe_id(device_id)}",
             json=kwargs,
         )
 
