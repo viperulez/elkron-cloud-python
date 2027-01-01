@@ -25,12 +25,16 @@ from .models import (
     SwitchStatus,
     DeviceType,
     AlarmModel,
+    ControlType,
     EventCode,
     EventCategory,
+    EventPhase,
+    EVENT_CODE_CATEGORIES,
     DeviceTypeCode,
     DetectorType,
     FaultCode,
     PanelEvent,
+    SectorMask,
 )
 
 __version__ = "1.0.0"
@@ -58,12 +62,16 @@ __all__ = [
     "SwitchStatus",
     "DeviceType",
     "AlarmModel",
+    "ControlType",
     "EventCode",
     "EventCategory",
+    "EventPhase",
+    "EVENT_CODE_CATEGORIES",
     "DeviceTypeCode",
     "DetectorType",
     "FaultCode",
     "PanelEvent",
+    "SectorMask",
     "parse_storico",
     "parse_icone",
 ]

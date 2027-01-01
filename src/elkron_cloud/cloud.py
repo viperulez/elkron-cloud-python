@@ -12,8 +12,6 @@ from typing import Any
 import aiohttp
 
 from .auth import BaseAuth
-
-_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 from .const import (
     CLOUD_BASE_URL,
     DEFAULT_TIMEOUT,
@@ -34,6 +32,8 @@ from .models import (
     Site,
     SiteConfig,
 )
+
+_SAFE_ID = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
 class ElkronCloudClient:
